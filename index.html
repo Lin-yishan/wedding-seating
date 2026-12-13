@@ -119,7 +119,7 @@
       margin-bottom: 6px;
     }
 
-    /* 主題標語：FIND YOUR TABEL */
+    /* 主題標語：FIND YOUR TABLE */
     .soul-slogan {
       font-family: 'Cormorant Garamond', serif;
       font-size: clamp(1.62rem, 6.2vw, 2.05rem);
@@ -296,6 +296,9 @@
       transform: translateY(18px) scale(0.97);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       text-align: center;
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .modal-overlay.active .modal-card {
@@ -389,6 +392,183 @@
       transform: scale(0.98);
     }
 
+    /* 即時搜尋結果 */
+    .search-results {
+      list-style: none;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .search-results:empty { display: none; }
+
+    .pick-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(217, 138, 108, 0.35);
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .pick-btn:active { background: #fbeee7; }
+
+    .pick-btn .pick-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pick-btn .pick-tag { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+    .pick-btn .pick-table { font-weight: 600; color: var(--primary-orange); white-space: nowrap; }
+
+    /* 依關係瀏覽 */
+    .browse {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(217, 138, 108, 0.45);
+    }
+
+    .browse-title {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .category-btn {
+      padding: 12px 8px;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #B36547;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(217, 138, 108, 0.5);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .category-btn[aria-expanded="true"] {
+      background: #B36547;
+      border-color: #B36547;
+      color: #ffffff;
+    }
+
+    .category-panel {
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    .table-group + .table-group { margin-top: 14px; }
+
+    .table-group-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary-orange);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+
+    .name-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .name-chip {
+      padding: 9px 13px;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1rem;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(217, 138, 108, 0.35);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .name-chip:active { background: #fbeee7; }
+
+    /* 結果卡：同行人數、同桌賓客 */
+    .result-party {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: -8px 0 12px;
+    }
+
+    .result-party:empty { display: none; }
+
+    .tablemates {
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: #7c7573;
+      margin-bottom: 10px;
+    }
+
+    .tablemates:empty { display: none; }
+
+    /* 座位圖：標出賓客那一桌 */
+    .seatmap {
+      position: relative;
+      margin: 4px -6px 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f4f1f2;
+    }
+
+    .seatmap[hidden] { display: none; }
+
+    .seatmap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1094 / 1500;
+    }
+
+    .seatmap-ring {
+      position: absolute;
+      width: 16%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 3px solid #e2603a;
+      box-shadow: 0 0 0 4px rgba(226, 96, 58, 0.25), 0 0 18px rgba(226, 96, 58, 0.55);
+      animation: ringPulse 1.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .seatmap-entrance {
+      position: absolute;
+      left: 59%;
+      bottom: 2%;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      color: #6f8fb0;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .seatmap-ring { animation: none; }
+    }
+
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(16px); }
       to { opacity: 1; transform: translateY(0); }
@@ -434,9 +614,16 @@
         <p class="result-guest-name no-wrap" id="displayGuestName">尚未查詢</p>
         
         <div class="table-badge no-wrap" id="displayTableNumber">請輸入姓名查詢</div>
+        <p class="result-party" id="displayParty"></p>
+        <div class="seatmap" id="seatMap" hidden>
+          <img id="seatMapImg" alt="會場座位圖" width="1094" height="1500" />
+          <div class="seatmap-ring" id="seatMapRing"></div>
+          <div class="seatmap-entrance">入口 ENTRANCE</div>
+        </div>
+        <p class="tablemates" id="displayTablemates"></p>
         
         <p class="welcome-note" id="displayWelcomeNote">
-          誠摯歡迎您的蒞臨，請點擊下方按鈕輸入您的姓名以查詢專屬席次。
+          誠摯歡迎您的蒞臨，請點擊下方按鈕查詢您的專屬席次。
         </p>
       </div>
 
@@ -447,7 +634,7 @@
       <!-- 新人名字與日期放在小卡最下方小字標註 -->
       <footer class="card-footer-signature">
         <p class="couple-names-small no-wrap">
-          Bo Cian <span class="zh-name">(柏謙)</span>
+          Bo Cian <span class="zh-name">(博謙)</span>
           <span class="amp">&amp;</span>
           Yi Hsuan <span class="zh-name">(怡萱)</span>
         </p>
@@ -459,7 +646,7 @@
   <!-- 進入頁面彈出的輸入名字小卡 -->
   <div class="modal-overlay active" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
-      <h3 class="modal-title no-wrap" id="modalTitle">FIND YOUR TABEL</h3>
+      <h3 class="modal-title no-wrap" id="modalTitle">FIND YOUR TABLE</h3>
       <p class="modal-subtitle no-wrap">Bo Cian &amp; Yi Hsuan · 2026.12.20</p>
 
       <form id="seatingForm">
@@ -472,11 +659,12 @@
             type="text" 
             id="guestNameInput" 
             class="guest-input" 
-            placeholder="請輸入您的全名 / Enter your name" 
+            placeholder="輸入姓名或其中幾個字" 
             autocomplete="off" 
-            required 
+            enterkeyhint="search"
           />
 
+          <ul class="search-results" id="searchResults" aria-live="polite"></ul>
           <p class="error-msg" id="errorMsg"></p>
         </div>
 
@@ -484,67 +672,311 @@
           查詢座位 · FIND SEAT
         </button>
       </form>
+
+      <!-- 依關係點選名字 -->
+      <section class="browse" aria-labelledby="browseTitle">
+        <p class="browse-title no-wrap" id="browseTitle">或依關係點選您的名字</p>
+        <div class="category-grid" id="categoryGrid"></div>
+        <div class="category-panel" id="categoryPanel" hidden></div>
+      </section>
     </div>
   </div>
 
   <script>
-    let guestList = [];
+    // ── 資料 ──────────────────────────────────────────────
+    // guests.json 由 Excel 產生（npm run seats），格式：
+    // { guests: [{ name, table, relation, category, count }] }
+    // 也相容舊格式 { tables: [{ table, guests: ['名字'], note }] }
+    const CATEGORIES = [
+      { id: 'groom-family', label: '男方親友' },
+      { id: 'groom-friend', label: '男方朋友' },
+      { id: 'bride-family', label: '女方親友' },
+      { id: 'bride-friend', label: '女方朋友' },
+    ];
+    const categoryLabel = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
 
-    // 將「以桌號為單位」的 JSON 結構攤平為查詢清單（同時相容單人格式）
-    function flattenTablesData(data) {
-      const flattened = [];
-      if (data && Array.isArray(data.tables)) {
+    /**
+     * 座位圖 seatmap.webp（1094×1500）上每一桌圓心的位置（像素）。
+     * 換座位圖時要重新量；桌號不在這裡的話，結果卡就不顯示座位圖。
+     */
+    const SEATMAP_SIZE = { width: 1094, height: 1500 };
+    const TABLE_POSITIONS = {
+      1: [133, 89], 3: [133, 273], 5: [133, 457], 7: [133, 637], 9: [133, 815], 11: [133, 989], 13: [133, 1163],
+      2: [330, 163], 4: [330, 351], 6: [330, 528], 8: [330, 705], 10: [330, 883], 12: [330, 1061], 14: [330, 1239],
+      15: [764, 163], 17: [764, 349], 19: [764, 533], 21: [764, 711], 23: [764, 890], 25: [764, 1065], 27: [764, 1239],
+      16: [961, 89], 18: [961, 275], 20: [961, 453], 22: [961, 631], 24: [961, 808], 26: [961, 985], 28: [961, 1163],
+    };
+
+    let guestList = [];
+    /** 字 → 這個字所有讀音（拼音，不含聲調）；載入 pinyin.json 後才有，用來比對同音字 */
+    let charReadings = null;
+
+    function normalizeGuests(data) {
+      let list = [];
+      if (data && Array.isArray(data.guests)) {
+        list = data.guests.map(g => ({ ...g, count: g.count || 1 }));
+      } else if (data && Array.isArray(data.tables)) {
         data.tables.forEach(group => {
-          if (Array.isArray(group.guests)) {
-            group.guests.forEach(guestName => {
-              if (typeof guestName === 'string' && guestName.trim()) {
-                flattened.push({
-                  name: guestName.trim(),
-                  table: group.table,
-                  note: group.note || ''
-                });
-              }
-            });
-          }
+          (group.guests || []).forEach(name => {
+            if (typeof name === 'string' && name.trim()) {
+              list.push({ name: name.trim(), table: group.table, note: group.note || '', count: 1 });
+            }
+          });
         });
-      } else if (data && Array.isArray(data.guests)) {
-        return data.guests;
       }
-      return flattened;
+      // 同桌同名（例如兩位「蔡正倫小孩」）合併成一筆，人數相加
+      const merged = new Map();
+      for (const g of list) {
+        const key = g.name + '\u0000' + g.table;
+        if (merged.has(key)) merged.get(key).count += g.count;
+        else merged.set(key, { ...g, key: g.name + '@' + g.table, norm: normalize(g.name) });
+      }
+      return [...merged.values()];
     }
 
-    // 從同目錄讀取外部 guests.json 檔案
+    /** 資料檔與本頁放在同一資料夾；網址是 /seat（結尾沒有斜線）時也要找得到 */
+    function dataUrl(file) {
+      const path = location.pathname;
+      const dir = path.endsWith('/') || /\.html?$/.test(path) ? path : path + '/';
+      return new URL(file, location.origin + dir).href;
+    }
+
     async function loadGuestsData() {
       try {
-        const response = await fetch('./guests.json', { cache: 'no-store' });
+        const response = await fetch(dataUrl('guests.json'), { cache: 'no-store' });
         if (!response.ok) throw new Error('無法讀取賓客名單');
-        const data = await response.json();
-        guestList = flattenTablesData(data);
+        guestList = normalizeGuests(await response.json());
+        renderCategoryButtons();
+        document.getElementById('seatMapImg').src = dataUrl('seatmap.webp');
+        if (guestNameInput.value.trim()) renderResults();
       } catch (err) {
         console.error('載入 guests.json 失敗:', err);
-        errorMsg.textContent = '名單載入失敗，請確認 guests.json 已上傳至同一資料夾。';
+        errorMsg.textContent = '名單載入失敗，請重新整理頁面或洽詢現場招待人員。';
+      }
+      // 同音字比對用的拼音表，名單載入後才在背景下載；沒載入也能一般搜尋
+      try {
+        const response = await fetch(dataUrl('pinyin.json'));
+        if (!response.ok) return;
+        const bySyllable = await response.json();
+        const map = new Map();
+        for (const [py, chars] of Object.entries(bySyllable)) {
+          for (const ch of chars) {
+            if (!map.has(ch)) map.set(ch, new Set());
+            map.get(ch).add(py);
+          }
+        }
+        charReadings = map;
+        guestList.forEach(g => { g.readings = readingsOf(g.norm); });
+        if (guestNameInput.value.trim()) renderResults();
+      } catch (err) {
+        console.warn('拼音表載入失敗，僅提供一般搜尋', err);
       }
     }
 
+    // ── 模糊搜尋 ──────────────────────────────────────────
+    /** 去空白、全形轉半形、英文小寫、臺→台 */
+    function normalize(s) {
+      return s.normalize('NFKC').toLowerCase().replace(/[\s·・.]+/g, '').replace(/臺/g, '台');
+    }
+
+    function readingsOf(str) {
+      if (!charReadings) return null;
+      return [...str].map(ch => charReadings.get(ch) || new Set([ch]));
+    }
+
+    function sameSound(a, b) {
+      for (const x of a) if (b.has(x)) return true;
+      return false;
+    }
+
+    /** needle 的每個字是否依序、連續地在 hay 裡找到同音字 */
+    function containsBySound(hay, needle) {
+      for (let i = 0; i + needle.length <= hay.length; i++) {
+        if (needle.every((r, j) => sameSound(r, hay[i + j]))) return true;
+      }
+      return false;
+    }
+
+    function editDistance(a, b) {
+      const A = [...a], B = [...b];
+      let prev = Array.from({ length: B.length + 1 }, (_, j) => j);
+      for (let i = 1; i <= A.length; i++) {
+        const cur = [i];
+        for (let j = 1; j <= B.length; j++) {
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1));
+        }
+        prev = cur;
+      }
+      return prev[B.length];
+    }
+
+    /** 分數越高越符合；0 = 不符合 */
+    function scoreGuest(g, q, qReadings) {
+      const n = g.norm;
+      if (n === q) return 100;
+      if (n.startsWith(q)) return 90;
+      if (n.includes(q)) return 80;
+      // 輸入全名「王慧杏」，名單只寫「慧杏」
+      if (n.length >= 2 && q.includes(n)) return 75;
+      const qLen = [...q].length, nLen = [...n].length;
+      if (qLen >= 2 && qReadings && g.readings) {
+        // 同音字：「宜萱」找得到「怡萱」
+        if (containsBySound(g.readings, qReadings)) return qLen === nLen ? 70 : 60;
+        if (nLen >= 2 && containsBySound(qReadings, g.readings)) return 55;
+      }
+      // 打錯一個字（三個字以上的名字才比，兩個字錯一個太寬鬆）
+      if (qLen >= 3 && nLen >= 3 && Math.abs(qLen - nLen) <= 1 && editDistance(n, q) <= 1) return 50;
+      return 0;
+    }
+
+    function search(raw) {
+      const q = normalize(raw);
+      if (!q) return [];
+      const qReadings = readingsOf(q);
+      return guestList
+        .map(g => ({ g, score: scoreGuest(g, q, qReadings) }))
+        .filter(r => r.score > 0)
+        .sort((a, b) => b.score - a.score || a.g.table - b.g.table);
+    }
+
+    const MAX_RESULTS = 8;
+
+    // ── 畫面 ──────────────────────────────────────────────
     const searchModal = document.getElementById('searchModal');
     const seatingForm = document.getElementById('seatingForm');
     const guestNameInput = document.getElementById('guestNameInput');
+    const searchResults = document.getElementById('searchResults');
     const errorMsg = document.getElementById('errorMsg');
     const openModalBtn = document.getElementById('openModalBtn');
+    const categoryGrid = document.getElementById('categoryGrid');
+    const categoryPanel = document.getElementById('categoryPanel');
 
     const displayGuestName = document.getElementById('displayGuestName');
     const displayTableNumber = document.getElementById('displayTableNumber');
+    const displayParty = document.getElementById('displayParty');
+    const displayTablemates = document.getElementById('displayTablemates');
     const displayWelcomeNote = document.getElementById('displayWelcomeNote');
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadGuestsData();
-      setTimeout(() => guestNameInput.focus(), 250);
-    });
+    function tableText(table) {
+      return typeof table === 'number' || /^\d+$/.test(String(table)) ? `第 ${table} 桌` : String(table);
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function renderResults() {
+      const raw = guestNameInput.value.trim();
+      searchResults.replaceChildren();
+      errorMsg.textContent = '';
+      if (!raw || !guestList.length) return;
+      const results = search(raw);
+      if (!results.length) {
+        errorMsg.textContent = '找不到符合的名字，可以只輸入名字的其中兩個字，或從下方依關係點選。';
+        return;
+      }
+      if (results.length > MAX_RESULTS) {
+        errorMsg.textContent = `還有 ${results.length - MAX_RESULTS} 位符合，多輸入一個字可以縮小範圍。`;
+      }
+      for (const { g } of results.slice(0, MAX_RESULTS)) {
+        const btn = el('button', 'pick-btn');
+        btn.type = 'button';
+        btn.append(el('span', 'pick-name', g.name));
+        if (categoryLabel[g.category]) btn.append(el('span', 'pick-tag', categoryLabel[g.category]));
+        btn.append(el('span', 'pick-table', tableText(g.table)));
+        btn.addEventListener('click', () => showGuest(g));
+        const li = el('li');
+        li.append(btn);
+        searchResults.append(li);
+      }
+    }
+
+    function showGuest(g) {
+      displayGuestName.textContent = g.name;
+      displayTableNumber.textContent = tableText(g.table);
+      displayParty.textContent = g.count > 1 ? `含同行親友共 ${g.count} 位` : '';
+      showOnMap(g.table);
+      // 每個名字不斷行
+      const mates = guestList.filter(x => x.table === g.table && x !== g);
+      displayTablemates.replaceChildren();
+      if (mates.length) {
+        displayTablemates.append('同桌：');
+        mates.forEach((x, i) => displayTablemates.append(el('span', 'no-wrap', x.name + (i < mates.length - 1 ? '、' : ''))));
+      }
+      displayWelcomeNote.textContent = g.note || '歡迎入座！感謝您前來見證我們的幸福時刻。';
+      searchModal.classList.remove('active');
+      window.scrollTo({ top: 0 });
+    }
+
+    function showOnMap(table) {
+      const seatMap = document.getElementById('seatMap');
+      const pos = TABLE_POSITIONS[table];
+      seatMap.hidden = !pos;
+      if (!pos) return;
+      const x = pos[0] / SEATMAP_SIZE.width * 100;
+      const y = pos[1] / SEATMAP_SIZE.height * 100;
+      const ring = document.getElementById('seatMapRing');
+      ring.style.left = x + '%';
+      ring.style.top = y + '%';
+    }
+
+    function renderCategoryButtons() {
+      categoryGrid.replaceChildren();
+      for (const c of CATEGORIES) {
+        if (!guestList.some(g => g.category === c.id)) continue;
+        const btn = el('button', 'category-btn no-wrap', c.label);
+        btn.type = 'button';
+        btn.dataset.category = c.id;
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-controls', 'categoryPanel');
+        btn.addEventListener('click', () => toggleCategory(c.id, btn));
+        categoryGrid.append(btn);
+      }
+    }
+
+    /** 一次只展開一個分類；名字依桌號分組 */
+    function toggleCategory(id, btn) {
+      const wasOpen = btn.getAttribute('aria-expanded') === 'true';
+      categoryGrid.querySelectorAll('.category-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      categoryPanel.replaceChildren();
+      categoryPanel.hidden = true;
+      if (wasOpen) return;
+
+      btn.setAttribute('aria-expanded', 'true');
+      const byTable = new Map();
+      for (const g of guestList.filter(g => g.category === id)) {
+        if (!byTable.has(g.table)) byTable.set(g.table, []);
+        byTable.get(g.table).push(g);
+      }
+      for (const [table, guests] of [...byTable].sort((a, b) => a[0] - b[0])) {
+        const group = el('div', 'table-group');
+        group.append(el('p', 'table-group-title', tableText(table)));
+        const chips = el('div', 'name-chips');
+        for (const g of guests) {
+          const chip = el('button', 'name-chip', g.name);
+          chip.type = 'button';
+          chip.addEventListener('click', () => showGuest(g));
+          chips.append(chip);
+        }
+        group.append(chips);
+        categoryPanel.append(group);
+      }
+      categoryPanel.hidden = false;
+      btn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    window.addEventListener('DOMContentLoaded', loadGuestsData);
+
+    guestNameInput.addEventListener('input', renderResults);
 
     // 開啟小卡彈窗
     openModalBtn.addEventListener('click', () => {
       errorMsg.textContent = '';
       guestNameInput.value = '';
+      searchResults.replaceChildren();
       searchModal.classList.add('active');
       setTimeout(() => guestNameInput.focus(), 200);
     });
@@ -556,25 +988,22 @@
       }
     });
 
-    // 處理查詢表單送出
+    // 按「查詢座位」：只有一個結果（或完全相同的只有一位）就直接顯示，否則請賓客點選
     seatingForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const rawInput = guestNameInput.value.trim();
-      if (!rawInput) return;
-
-      const normalizedQuery = rawInput.toLowerCase().replace(/\s+/g, '');
-      const matchedGuest = guestList.find(g => 
-        g.name.toLowerCase().replace(/\s+/g, '') === normalizedQuery
-      );
-
-      if (matchedGuest) {
-        errorMsg.textContent = '';
-        displayGuestName.textContent = matchedGuest.name;
-        displayTableNumber.textContent = matchedGuest.table;
-        displayWelcomeNote.textContent = matchedGuest.note || '歡迎入座！感謝您前來見證我們的幸福時刻。';
-        searchModal.classList.remove('active');
-      } else {
-        errorMsg.textContent = '查無此姓名，請確認輸入是否正確或洽詢現場招待人員。';
+      const raw = guestNameInput.value.trim();
+      if (!raw) {
+        errorMsg.textContent = '請輸入姓名，或從下方依關係點選。';
+        return;
+      }
+      renderResults();
+      const results = search(raw);
+      const exact = results.filter(r => r.score === 100);
+      if (exact.length === 1) return showGuest(exact[0].g);
+      if (results.length === 1) return showGuest(results[0].g);
+      if (results.length > 1) {
+        guestNameInput.blur();
+        errorMsg.textContent = '找到多位，請點選上方您的名字。';
       }
     });
   </script>
