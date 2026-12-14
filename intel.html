@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>婚禮雲端簽到與喜餅系統</title>
+  <style>
+    :root {
+      --bg: #faf7f2; --card: #ffffff; --primary: #b36547;
+      --primary-light: #f3e5df; --accent: #5e7a6d;
+      --text: #2d2926; --muted: #7a726c; --border: #e6dfd7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      position: sticky; top: 0; z-index: 100; background: var(--card);
+      border-bottom: 1px solid var(--border); padding: 12px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: 12px; font-size: 15px; font-weight: 600; }
+    .stat-badge { background: var(--bg); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .stat-badge span { color: var(--primary); font-size: 18px; margin-left: 4px; }
+    .sync-status { font-size: 13px; padding: 6px 10px; border-radius: 8px; background: #eef4f1; color: var(--accent); font-weight: 600; }
+    .sync-status.pending { background: #fff3e6; color: #b85d19; }
+    .btn-refresh { background: var(--text); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+    .controls { max-width: 1120px; margin: 16px auto; padding: 0 20px; }
+    .search-box { width: 100%; padding: 14px 18px; font-size: 18px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); margin-bottom: 12px; }
+    .side-tabs { display: flex; gap: 10px; margin-bottom: 10px; overflow-x: auto; }
+    .tab-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .relation-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); font-size: 14px; cursor: pointer; }
+    .pill-btn.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); font-weight: 600; }
+
+    .guest-grid { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+    .guest-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .guest-header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .guest-name { font-size: 21px; font-weight: 700; margin: 0; }
+    .table-tag { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--primary); }
+    .guest-meta { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .cake-info { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fff0e6; color: #c85a17; }
+    .cake-info.none { background: #f0f0f0; color: #888; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .act-btn { padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .act-btn.checked-in { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .act-btn.cake-taken { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="stats">
+    <div class="stat-badge">已簽到 <span id="statCheckin">0 / 0</span></div>
+    <div class="stat-badge">已領喜餅 <span id="statCake">0 / 0 盒</span></div>
+    <div id="syncBadge" class="sync-status">雲端已同步</div>
+  </div>
+  <button class="btn-refresh" onclick="loadGuests(true)">重新拉取雲端</button>
+</header>
+
+<div class="controls">
+  <input type="search" id="searchInput" class="search-box" placeholder="搜尋姓名、關係（如：大學、二舅）或桌次..." oninput="render()">
+  <div class="side-tabs" id="sideTabs"></div>
+  <div class="relation-pills" id="relationPills"></div>
+</div>
+
+<div class="guest-grid" id="guestGrid"></div>
+
+<script>
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbwG5L4QDBjg4lgdKr2Vg_inycpJtbbJGQTdqu5225TUAO5bHyvOGArHLMFd5CQhtlM/exec";
+  const PIN = "54013";
+  const QUEUE_KEY = "wedding_sync_queue_v1";
+
+  let guests = [];
+  let pendingQueue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+  let currentSide = "全部";
+  let currentRelation = "全部關係";
+
+  function saveQueue() {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(pendingQueue));
+    updateSyncBadge();
+  }
+
+  function updateSyncBadge() {
+    const badge = document.getElementById("syncBadge");
+    if (pendingQueue.length > 0) {
+      badge.textContent = `待補傳 ${pendingQueue.length} 筆`;
+      badge.classList.add("pending");
+    } else {
+      badge.textContent = "雲端已同步";
+      badge.classList.remove("pending");
+    }
+  }
+
+  async function loadGuests(force = false) {
+    if (pendingQueue.length > 0) {
+      await flushQueue();
+    }
+    try {
+      const res = await fetch(`${GAS_URL}?pin=${encodeURIComponent(PIN)}&_t=${Date.now()}`);
+      const data = await res.json();
+      if (data.ok) {
+        guests = data.guests;
+        updateStats();
+        render();
+      } else {
+        alert("讀取失敗：" + data.error);
+      }
+    } catch (err) {
+      if (force) alert("目前無法連線到 Google Sheets，請確認網路狀態。");
+    }
+  }
+
+  async function toggleField(id, field) {
+    const g = guests.find(item => item.id === id);
+    if (!g) return;
+
+    const nextVal = !g[field];
+    g[field] = nextVal; // 立即更新本地畫面
+    updateStats();
+    render();
+
+    const task = {
+      pin: PIN,
+      rowIndex: g.rowIndex,
+      field: field,
+      value: nextVal,
+      ts: Date.now()
+    };
+
+    pendingQueue.push(task);
+    saveQueue();
+    await flushQueue();
+  }
+
+  async function flushQueue() {
+    if (pendingQueue.length === 0) return;
+    const remaining = [];
+
+    for (const task of pendingQueue) {
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify(task)
+        });
+        const result = await res.json();
+        if (!result.ok) remaining.push(task);
+      } catch (err) {
+        remaining.push(task);
+      }
+    }
+
+    pendingQueue = remaining;
+    saveQueue();
+  }
+
+  function updateStats() {
+    const total = guests.length;
+    const checked = guests.filter(g => g.checkedIn).length;
+    const totalCakes = guests.reduce((s, g) => s + g.cakeCount, 0);
+    const takenCakes = guests.reduce((s, g) => s + (g.cakeTaken ? g.cakeCount : 0), 0);
+    document.getElementById("statCheckin").textContent = `${checked} / ${total}`;
+    document.getElementById("statCake").textContent = `${takenCakes} / ${totalCakes} 盒`;
+  }
+
+  function renderTabs() {
+    const sides = ["全部", ...new Set(guests.map(g => g.side))];
+    document.getElementById("sideTabs").innerHTML = sides.map(side => `
+      <button class="tab-btn ${currentSide === side ? "active" : ""}" onclick="selectSide('${side}')">${side}</button>
+    `).join("");
+
+    const scoped = currentSide === "全部" ? guests : guests.filter(g => g.side === currentSide);
+    const relations = ["全部關係", ...new Set(scoped.map(g => g.relation))];
+    if (!relations.includes(currentRelation)) currentRelation = "全部關係";
+
+    document.getElementById("relationPills").innerHTML = relations.map(rel => `
+      <button class="pill-btn ${currentRelation === rel ? "active" : ""}" onclick="selectRelation('${rel}')">${rel}</button>
+    `).join("");
+  }
+
+  function selectSide(side) { currentSide = side; currentRelation = "全部關係"; render(); }
+  function selectRelation(rel) { currentRelation = rel; render(); }
+
+  function render() {
+    renderTabs();
+    const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+    const list = guests.filter(g => {
+      const mSide = currentSide === "全部" || g.side === currentSide;
+      const mRel = currentRelation === "全部關係" || g.relation === currentRelation;
+      const mKw = !kw ||
+        g.name.toLowerCase().includes(kw) ||
+        g.relation.toLowerCase().includes(kw) ||
+        g.table.toLowerCase().includes(kw);
+      return mSide && mRel && mKw;
+    });
+
+    document.getElementById("guestGrid").innerHTML = list.map(g => `
+      <div class="guest-card">
+        <div>
+          <div class="guest-header">
+            <h3 class="guest-name">${g.name}</h3>
+            <span class="table-tag">${g.table || "未排桌"}</span>
+          </div>
+          <div class="guest-meta">${g.side} ・ ${g.relation}</div>
+          <span class="cake-info ${g.cakeCount > 0 ? "" : "none"}">
+            ${g.cakeCount > 0 ? `應領喜餅：${g.cakeCount} 盒` : "無需領餅"}
+          </span>
+        </div>
+        <div class="actions">
+          <button class="act-btn ${g.checkedIn ? "checked-in" : ""}" onclick="toggleField('${g.id}', 'checkedIn')">
+            ${g.checkedIn ? "✓ 已簽到" : "簽到"}
+          </button>
+          <button class="act-btn ${g.cakeTaken ? "cake-taken" : ""}" ${g.cakeCount === 0 ? "disabled" : ""} onclick="toggleField('${g.id}', 'cakeTaken')">
+            ${g.cakeCount === 0 ? "免領餅" : (g.cakeTaken ? `✓ 已領 ${g.cakeCount} 盒` : `領餅 (${g.cakeCount}盒)`)}
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  updateSyncBadge();
+  loadGuests();
+  setInterval(flushQueue, 15000); // 每 15 秒自動嘗試補傳未完成寫入
+</script>
+</body>
+</html>
