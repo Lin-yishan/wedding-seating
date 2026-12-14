@@ -1,1011 +1,227 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <!-- Google Fonts: Cormorant Garamond & Noto Serif TC & Bantayog -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+TC:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.cdnfonts.com/css/bantayog" rel="stylesheet">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>婚禮雲端簽到與喜餅系統</title>
   <style>
     :root {
-      --primary-orange: #D98A6C;
-      --primary-orange-dark: #c47658;
-      --morandi-sage: #8da399;
-      --bg-glass: rgba(255, 252, 249, 0.56);
-      --text-main: #4A3E3D;
-      --text-muted: rgba(74, 62, 61, 0.78);
-      --border-light: rgba(217, 138, 108, 0.45);
+      --bg: #faf7f2; --card: #ffffff; --primary: #b36547;
+      --primary-light: #f3e5df; --accent: #5e7a6d;
+      --text: #2d2926; --muted: #7a726c; --border: #e6dfd7;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      position: sticky; top: 0; z-index: 100; background: var(--card);
+      border-bottom: 1px solid var(--border); padding: 12px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      font-family: 'Cormorant Garamond', 'Noto Serif TC', serif;
-      color: var(--text-main);
-      background-color: #2c2a27;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* 手機版視覺優化：強制不換行類別 */
-    .no-wrap {
-      white-space: nowrap !important;
-      word-break: keep-all !important;
-    }
-
-    /* 全螢幕封面背景（搭配高質感婚禮背景備援圖） */
-    .hero-bg {
-      position: fixed;
-      inset: 0;
-      background-image: 
-        linear-gradient(to bottom, rgba(35, 28, 25, 0.18), rgba(35, 28, 25, 0.38)),
-        url('https://drive.google.com/thumbnail?id=1XhA4QvDb1dssYuJPaJ_6tRGqW-LSf6aJ&sz=w1920'),
-        url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=80');
-      background-size: cover;
-      background-position: center center;
-      background-repeat: no-repeat;
-      z-index: 0;
-      transform: scale(1.02);
-    }
-
-    /* 主容器：確保 V-Card 在全螢幕正中央 */
-    .main-wrapper {
-      position: relative;
-      z-index: 1;
-      min-height: 100dvh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-    }
-
-    /* 垂直 V-Card 設計：半透明通透質感，可隱約看見底部封面照 */
-    .v-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--bg-glass);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 22px;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      box-shadow: 0 24px 48px rgba(42, 30, 25, 0.22);
-      padding: 32px 24px 26px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* V-Card 頂部暖橘漸層裝飾線 */
-    .v-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, var(--primary-orange), #e7ab93);
-    }
-
-    /* 標題上方婚禮椅子精緻插圖 */
-    .chair-illustration {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 8px;
-      color: #B36547;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      filter: drop-shadow(0 2px 6px rgba(217, 138, 108, 0.25));
-    }
-
-    .sub-tagline {
-      font-size: clamp(0.76rem, 2.9vw, 0.86rem);
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: var(--text-main);
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    /* 主題標語：FIND YOUR TABLE */
-    .soul-slogan {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(1.62rem, 6.2vw, 2.05rem);
-      color: var(--primary-orange);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
-    }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin: 0 auto 20px;
-      width: 72%;
-    }
-
-    .divider span {
-      flex: 1;
-      height: 1px;
-      background: var(--border-light);
-    }
-
-    .divider i {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: var(--primary-orange);
-    }
-
-    /* 查詢結果顯示區塊 (V-Card 內部半透明卡片) */
-    .result-box {
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      border-radius: 16px;
-      padding: 24px 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 20px rgba(74, 62, 61, 0.08);
-      transition: all 0.3s ease;
-    }
-
-    .result-guest-label {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      letter-spacing: 0.14em;
-      margin-bottom: 6px;
-    }
-
-    .result-guest-name {
-      font-size: clamp(1.25rem, 4.8vw, 1.5rem);
-      font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 8px;
-    }
-
-    /* 桌號文字：移除實體按鈕背景，直接以暖橘色字體呈現於賓客姓名下方 */
-    .table-badge {
-      display: block;
-      font-family: 'Noto Serif TC', 'Cormorant Garamond', serif;
-      background: none;
-      color: var(--primary-orange);
-      font-size: clamp(1.42rem, 5.6vw, 1.85rem);
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      padding: 2px 0 14px;
-      margin-bottom: 4px;
-    }
-
-    /* 歡迎小語：縮小字級並使用柔和灰色 */
-    .welcome-note {
-      font-size: 0.82rem;
-      line-height: 1.65;
-      color: #7c7573;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(217, 138, 108, 0.45);
-    }
-
-    /* 重新查詢按鈕：使用 #B36547 磚紅暖棕色 */
-    .btn-reopen {
-      width: 100%;
-      padding: 13px 20px;
-      border: none;
-      background-color: #B36547;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 0.94rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      border-radius: 10px;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(179, 101, 71, 0.35);
-      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease;
-      margin-bottom: 22px;
-    }
-
-    .btn-reopen:hover, .btn-reopen:active {
-      filter: brightness(1.06);
-      box-shadow: 0 8px 20px rgba(179, 101, 71, 0.45);
-      transform: translateY(-1px);
-    }
-
-    /* 小卡最下方新人名字與日期小字標註 */
-    .card-footer-signature {
-      padding-top: 14px;
-      border-top: 1px solid rgba(74, 62, 61, 0.15);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .couple-names-small {
-      font-size: clamp(0.84rem, 3.4vw, 0.96rem);
-      font-weight: 600;
-      color: var(--text-main);
-      letter-spacing: 0.04em;
-    }
-
-    .couple-names-small .amp {
-      color: var(--text-main);
-      font-style: italic;
-      margin: 0 3px;
-    }
-
-    .couple-names-small .zh-name {
-      font-size: 0.88em;
-      font-weight: 400;
-      opacity: 0.85;
-    }
-
-    .wedding-date-small {
-      font-size: 0.78rem;
-      letter-spacing: 0.16em;
-      color: var(--text-muted);
-    }
-
-    /* 進入頁面彈窗 Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(28, 26, 23, 0.65);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
-    }
-
-    .modal-overlay.active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 370px;
-      background: rgba(255, 251, 247, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 18px;
-      padding: 30px 24px 24px;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.28);
-      border-top: 4px solid var(--primary-orange);
-      transform: translateY(18px) scale(0.97);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      text-align: center;
-      max-height: calc(100dvh - 40px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-
-    .modal-overlay.active .modal-card {
-      transform: translateY(0) scale(1);
-    }
-
-    .modal-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.68rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: var(--primary-orange);
-      margin-bottom: 4px;
-    }
-
-    .modal-subtitle {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-bottom: 22px;
-      letter-spacing: 0.08em;
-    }
-
-    .form-group {
-      text-align: left;
-      margin-bottom: 16px;
-    }
-
-    /* 中英雙語欄位標籤 */
-    .bilingual-label {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--text-main);
-      letter-spacing: 0.08em;
-      margin-bottom: 8px;
-    }
-
-    .bilingual-label .en {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 0.85rem;
-      letter-spacing: 0.16em;
-      color: var(--primary-orange);
-      font-weight: 600;
-    }
-
-    .guest-input {
-      width: 100%;
-      padding: 13px 15px;
-      font-family: inherit;
-      font-size: 1rem;
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid rgba(217, 138, 108, 0.5);
-      border-radius: 10px;
-      outline: none;
-      transition: border-color 0.25s, box-shadow 0.25s;
-    }
-
-    .guest-input:focus {
-      border-color: var(--primary-orange);
-      box-shadow: 0 0 0 3px rgba(217, 138, 108, 0.22);
-    }
-
-    .error-msg {
-      color: #b84438;
-      font-size: 0.84rem;
-      margin-top: 8px;
-      min-height: 20px;
-      text-align: left;
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 13px 20px;
-      background: linear-gradient(135deg, var(--primary-orange), var(--primary-orange-dark));
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      cursor: pointer;
-      box-shadow: 0 8px 18px rgba(217, 138, 108, 0.36);
-      transition: transform 0.2s, opacity 0.2s;
-    }
-
-    .btn-submit:active {
-      transform: scale(0.98);
-    }
-
-    /* 即時搜尋結果 */
-    .search-results {
-      list-style: none;
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .search-results:empty { display: none; }
-
-    .pick-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      font-family: 'Noto Serif TC', serif;
-      font-size: 1.05rem;
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid rgba(217, 138, 108, 0.35);
-      border-radius: 10px;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .pick-btn:active { background: #fbeee7; }
-
-    .pick-btn .pick-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pick-btn .pick-tag { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
-    .pick-btn .pick-table { font-weight: 600; color: var(--primary-orange); white-space: nowrap; }
-
-    /* 依關係瀏覽 */
-    .browse {
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px dashed rgba(217, 138, 108, 0.45);
-    }
-
-    .browse-title {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      letter-spacing: 0.1em;
-      margin-bottom: 12px;
-    }
-
-    .category-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .category-btn {
-      padding: 12px 8px;
-      font-family: 'Noto Serif TC', serif;
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: #B36547;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(217, 138, 108, 0.5);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .category-btn[aria-expanded="true"] {
-      background: #B36547;
-      border-color: #B36547;
-      color: #ffffff;
-    }
-
-    .category-panel {
-      margin-top: 14px;
-      text-align: left;
-    }
-
-    .table-group + .table-group { margin-top: 14px; }
-
-    .table-group-title {
-      font-family: 'Noto Serif TC', serif;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--primary-orange);
-      letter-spacing: 0.1em;
-      margin-bottom: 6px;
-    }
-
-    .name-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .name-chip {
-      padding: 9px 13px;
-      font-family: 'Noto Serif TC', serif;
-      font-size: 1rem;
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid rgba(217, 138, 108, 0.35);
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .name-chip:active { background: #fbeee7; }
-
-    /* 結果卡：同行人數、同桌賓客 */
-    .result-party {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin: -8px 0 12px;
-    }
-
-    .result-party:empty { display: none; }
-
-    .tablemates {
-      font-size: 0.8rem;
-      line-height: 1.7;
-      color: #7c7573;
-      margin-bottom: 10px;
-    }
-
-    .tablemates:empty { display: none; }
-
-    /* 座位圖：標出賓客那一桌 */
-    .seatmap {
-      position: relative;
-      margin: 4px -6px 14px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #f4f1f2;
-    }
-
-    .seatmap[hidden] { display: none; }
-
-    .seatmap img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 1094 / 1500;
-    }
-
-    .seatmap-ring {
-      position: absolute;
-      width: 16%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      border: 3px solid #e2603a;
-      box-shadow: 0 0 0 4px rgba(226, 96, 58, 0.25), 0 0 18px rgba(226, 96, 58, 0.55);
-      animation: ringPulse 1.6s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .seatmap-entrance {
-      position: absolute;
-      left: 59%;
-      bottom: 2%;
-      font-family: 'Noto Serif TC', serif;
-      font-size: 0.66rem;
-      letter-spacing: 0.12em;
-      color: #6f8fb0;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
-    @keyframes ringPulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(1); }
-      50% { transform: translate(-50%, -50%) scale(1.12); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .seatmap-ring { animation: none; }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .stats { display: flex; flex-wrap: wrap; gap: 12px; font-size: 15px; font-weight: 600; }
+    .stat-badge { background: var(--bg); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .stat-badge span { color: var(--primary); font-size: 18px; margin-left: 4px; }
+    .sync-status { font-size: 13px; padding: 6px 10px; border-radius: 8px; background: #eef4f1; color: var(--accent); font-weight: 600; }
+    .sync-status.pending { background: #fff3e6; color: #b85d19; }
+    .btn-refresh { background: var(--text); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+    .controls { max-width: 1120px; margin: 16px auto; padding: 0 20px; }
+    .search-box { width: 100%; padding: 14px 18px; font-size: 18px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); margin-bottom: 12px; }
+    .side-tabs { display: flex; gap: 10px; margin-bottom: 10px; overflow-x: auto; }
+    .tab-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .relation-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); font-size: 14px; cursor: pointer; }
+    .pill-btn.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); font-weight: 600; }
+
+    .guest-grid { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+    .guest-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .guest-header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .guest-name { font-size: 21px; font-weight: 700; margin: 0; }
+    .table-tag { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--primary); }
+    .guest-meta { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .cake-info { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fff0e6; color: #c85a17; }
+    .cake-info.none { background: #f0f0f0; color: #888; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .act-btn { padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .act-btn.checked-in { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .act-btn.cake-taken { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   </style>
 </head>
 <body>
 
-  <!-- 全螢幕封面背景 -->
-  <div class="hero-bg" aria-hidden="true"></div>
-
-  <!-- 主視覺垂直 V-Card -->
-  <main class="main-wrapper">
-    <section class="v-card">
-      <!-- 標題上方粗線條婚禮椅子插圖 -->
-      <div class="chair-illustration" aria-hidden="true">
-        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-          <!-- 簡約粗線條椅背外框 -->
-          <path d="M15 8h18v18H15z"/>
-          <!-- 椅背垂直粗木條 -->
-          <line x1="21" y1="8" x2="21" y2="26"/>
-          <line x1="27" y1="8" x2="27" y2="26"/>
-          <!-- 厚實椅座 -->
-          <path d="M12 26h24l2 5H10l2-5z" fill="currentColor" fill-opacity="0.18"/>
-          <!-- 四隻粗線條椅腳與橫桿 -->
-          <line x1="13" y1="31" x2="12" y2="42"/>
-          <line x1="35" y1="31" x2="36" y2="42"/>
-          <line x1="18" y1="31" x2="18" y2="40"/>
-          <line x1="30" y1="31" x2="30" y2="40"/>
-          <line x1="12.5" y1="36.5" x2="35.5" y2="36.5"/>
-        </svg>
-      </div>
-
-      <p class="sub-tagline no-wrap" style="margin-bottom: 14px;">WEDDING RECEPTION</p>
-
-      <div class="divider" aria-hidden="true">
-        <span></span><i></i><span></span>
-      </div>
-
-      <!-- 座位結果顯示卡片 -->
-      <div class="result-box" id="resultBox">
-        <p class="result-guest-label no-wrap">賓客姓名 GUEST</p>
-        <p class="result-guest-name no-wrap" id="displayGuestName">尚未查詢</p>
-        
-        <div class="table-badge no-wrap" id="displayTableNumber">請輸入姓名查詢</div>
-        <p class="result-party" id="displayParty"></p>
-        <div class="seatmap" id="seatMap" hidden>
-          <img id="seatMapImg" alt="會場座位圖" width="1094" height="1500" />
-          <div class="seatmap-ring" id="seatMapRing"></div>
-          <div class="seatmap-entrance">入口 ENTRANCE</div>
-        </div>
-        <p class="tablemates" id="displayTablemates"></p>
-        
-        <p class="welcome-note" id="displayWelcomeNote">
-          誠摯歡迎您的蒞臨，請點擊下方按鈕查詢您的專屬席次。
-        </p>
-      </div>
-
-      <button type="button" class="btn-reopen no-wrap" id="openModalBtn">
-        查詢其他賓客 · SEARCH AGAIN
-      </button>
-
-      <!-- 新人名字與日期放在小卡最下方小字標註 -->
-      <footer class="card-footer-signature">
-        <p class="couple-names-small no-wrap">
-          Bo Cian <span class="zh-name">(博謙)</span>
-          <span class="amp">&amp;</span>
-          Yi Hsuan <span class="zh-name">(怡萱)</span>
-        </p>
-        <p class="wedding-date-small no-wrap">2026年12月20日</p>
-      </footer>
-    </section>
-  </main>
-
-  <!-- 進入頁面彈出的輸入名字小卡 -->
-  <div class="modal-overlay active" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <h3 class="modal-title no-wrap" id="modalTitle">FIND YOUR TABLE</h3>
-      <p class="modal-subtitle no-wrap">Bo Cian &amp; Yi Hsuan · 2026.12.20</p>
-
-      <form id="seatingForm">
-        <div class="form-group">
-          <!-- 中英雙語欄位標籤 -->
-          <label for="guestNameInput" class="bilingual-label no-wrap">
-            <span>姓名 <span class="en">NAME</span></span>
-          </label>
-          <input 
-            type="text" 
-            id="guestNameInput" 
-            class="guest-input" 
-            placeholder="輸入姓名或其中幾個字" 
-            autocomplete="off" 
-            enterkeyhint="search"
-          />
-
-          <ul class="search-results" id="searchResults" aria-live="polite"></ul>
-          <p class="error-msg" id="errorMsg"></p>
-        </div>
-
-        <button type="submit" class="btn-submit no-wrap">
-          查詢座位 · FIND SEAT
-        </button>
-      </form>
-
-      <!-- 依關係點選名字 -->
-      <section class="browse" aria-labelledby="browseTitle">
-        <p class="browse-title no-wrap" id="browseTitle">或依關係點選您的名字</p>
-        <div class="category-grid" id="categoryGrid"></div>
-        <div class="category-panel" id="categoryPanel" hidden></div>
-      </section>
-    </div>
+<header>
+  <div class="stats">
+    <div class="stat-badge">已簽到 <span id="statCheckin">0 / 0</span></div>
+    <div class="stat-badge">已領喜餅 <span id="statCake">0 / 0 盒</span></div>
+    <div id="syncBadge" class="sync-status">雲端已同步</div>
   </div>
+  <button class="btn-refresh" onclick="loadGuests(true)">重新拉取雲端</button>
+</header>
 
-  <script>
-    // ── 資料 ──────────────────────────────────────────────
-    // guests.json 由 Excel 產生（npm run seats），格式：
-    // { guests: [{ name, table, relation, category, count }] }
-    // 也相容舊格式 { tables: [{ table, guests: ['名字'], note }] }
-    const CATEGORIES = [
-      { id: 'groom-family', label: '男方親友' },
-      { id: 'groom-friend', label: '男方朋友' },
-      { id: 'bride-family', label: '女方親友' },
-      { id: 'bride-friend', label: '女方朋友' },
-    ];
-    const categoryLabel = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
+<div class="controls">
+  <input type="search" id="searchInput" class="search-box" placeholder="搜尋姓名、關係（如：大學、二舅）或桌次..." oninput="render()">
+  <div class="side-tabs" id="sideTabs"></div>
+  <div class="relation-pills" id="relationPills"></div>
+</div>
 
-    /**
-     * 座位圖 seatmap.webp（1094×1500）上每一桌圓心的位置（像素）。
-     * 換座位圖時要重新量；桌號不在這裡的話，結果卡就不顯示座位圖。
-     */
-    const SEATMAP_SIZE = { width: 1094, height: 1500 };
-    const TABLE_POSITIONS = {
-      1: [133, 89], 3: [133, 273], 5: [133, 457], 7: [133, 637], 9: [133, 815], 11: [133, 989], 13: [133, 1163],
-      2: [330, 163], 4: [330, 351], 6: [330, 528], 8: [330, 705], 10: [330, 883], 12: [330, 1061], 14: [330, 1239],
-      15: [764, 163], 17: [764, 349], 19: [764, 533], 21: [764, 711], 23: [764, 890], 25: [764, 1065], 27: [764, 1239],
-      16: [961, 89], 18: [961, 275], 20: [961, 453], 22: [961, 631], 24: [961, 808], 26: [961, 985], 28: [961, 1163],
+<div class="guest-grid" id="guestGrid"></div>
+
+<script>
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbwG5L4QDBjg4lgdKr2Vg_inycpJtbbJGQTdqu5225TUAO5bHyvOGArHLMFd5CQhtlM/exec";
+  const PIN = "54013";
+  const QUEUE_KEY = "wedding_sync_queue_v1";
+
+  let guests = [];
+  let pendingQueue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+  let currentSide = "全部";
+  let currentRelation = "全部關係";
+
+  function saveQueue() {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(pendingQueue));
+    updateSyncBadge();
+  }
+
+  function updateSyncBadge() {
+    const badge = document.getElementById("syncBadge");
+    if (pendingQueue.length > 0) {
+      badge.textContent = `待補傳 ${pendingQueue.length} 筆`;
+      badge.classList.add("pending");
+    } else {
+      badge.textContent = "雲端已同步";
+      badge.classList.remove("pending");
+    }
+  }
+
+  async function loadGuests(force = false) {
+    if (pendingQueue.length > 0) {
+      await flushQueue();
+    }
+    try {
+      const res = await fetch(`${GAS_URL}?pin=${encodeURIComponent(PIN)}&_t=${Date.now()}`);
+      const data = await res.json();
+      if (data.ok) {
+        guests = data.guests;
+        updateStats();
+        render();
+      } else {
+        alert("讀取失敗：" + data.error);
+      }
+    } catch (err) {
+      if (force) alert("目前無法連線到 Google Sheets，請確認網路狀態。");
+    }
+  }
+
+  async function toggleField(id, field) {
+    const g = guests.find(item => item.id === id);
+    if (!g) return;
+
+    const nextVal = !g[field];
+    g[field] = nextVal; // 立即更新本地畫面
+    updateStats();
+    render();
+
+    const task = {
+      pin: PIN,
+      rowIndex: g.rowIndex,
+      field: field,
+      value: nextVal,
+      ts: Date.now()
     };
 
-    let guestList = [];
-    /** 字 → 這個字所有讀音（拼音，不含聲調）；載入 pinyin.json 後才有，用來比對同音字 */
-    let charReadings = null;
+    pendingQueue.push(task);
+    saveQueue();
+    await flushQueue();
+  }
 
-    function normalizeGuests(data) {
-      let list = [];
-      if (data && Array.isArray(data.guests)) {
-        list = data.guests.map(g => ({ ...g, count: g.count || 1 }));
-      } else if (data && Array.isArray(data.tables)) {
-        data.tables.forEach(group => {
-          (group.guests || []).forEach(name => {
-            if (typeof name === 'string' && name.trim()) {
-              list.push({ name: name.trim(), table: group.table, note: group.note || '', count: 1 });
-            }
-          });
+  async function flushQueue() {
+    if (pendingQueue.length === 0) return;
+    const remaining = [];
+
+    for (const task of pendingQueue) {
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify(task)
         });
-      }
-      // 同桌同名（例如兩位「蔡正倫小孩」）合併成一筆，人數相加
-      const merged = new Map();
-      for (const g of list) {
-        const key = g.name + '\u0000' + g.table;
-        if (merged.has(key)) merged.get(key).count += g.count;
-        else merged.set(key, { ...g, key: g.name + '@' + g.table, norm: normalize(g.name) });
-      }
-      return [...merged.values()];
-    }
-
-    /** 資料檔與本頁放在同一資料夾；網址是 /seat（結尾沒有斜線）時也要找得到 */
-    function dataUrl(file) {
-      const path = location.pathname;
-      const dir = path.endsWith('/') || /\.html?$/.test(path) ? path : path + '/';
-      return new URL(file, location.origin + dir).href;
-    }
-
-    async function loadGuestsData() {
-      try {
-        const response = await fetch(dataUrl('guests.json'), { cache: 'no-store' });
-        if (!response.ok) throw new Error('無法讀取賓客名單');
-        guestList = normalizeGuests(await response.json());
-        renderCategoryButtons();
-        document.getElementById('seatMapImg').src = dataUrl('seatmap.webp');
-        if (guestNameInput.value.trim()) renderResults();
+        const result = await res.json();
+        if (!result.ok) remaining.push(task);
       } catch (err) {
-        console.error('載入 guests.json 失敗:', err);
-        errorMsg.textContent = '名單載入失敗，請重新整理頁面或洽詢現場招待人員。';
-      }
-      // 同音字比對用的拼音表，名單載入後才在背景下載；沒載入也能一般搜尋
-      try {
-        const response = await fetch(dataUrl('pinyin.json'));
-        if (!response.ok) return;
-        const bySyllable = await response.json();
-        const map = new Map();
-        for (const [py, chars] of Object.entries(bySyllable)) {
-          for (const ch of chars) {
-            if (!map.has(ch)) map.set(ch, new Set());
-            map.get(ch).add(py);
-          }
-        }
-        charReadings = map;
-        guestList.forEach(g => { g.readings = readingsOf(g.norm); });
-        if (guestNameInput.value.trim()) renderResults();
-      } catch (err) {
-        console.warn('拼音表載入失敗，僅提供一般搜尋', err);
+        remaining.push(task);
       }
     }
 
-    // ── 模糊搜尋 ──────────────────────────────────────────
-    /** 去空白、全形轉半形、英文小寫、臺→台 */
-    function normalize(s) {
-      return s.normalize('NFKC').toLowerCase().replace(/[\s·・.]+/g, '').replace(/臺/g, '台');
-    }
+    pendingQueue = remaining;
+    saveQueue();
+  }
 
-    function readingsOf(str) {
-      if (!charReadings) return null;
-      return [...str].map(ch => charReadings.get(ch) || new Set([ch]));
-    }
+  function updateStats() {
+    const total = guests.length;
+    const checked = guests.filter(g => g.checkedIn).length;
+    const totalCakes = guests.reduce((s, g) => s + g.cakeCount, 0);
+    const takenCakes = guests.reduce((s, g) => s + (g.cakeTaken ? g.cakeCount : 0), 0);
+    document.getElementById("statCheckin").textContent = `${checked} / ${total}`;
+    document.getElementById("statCake").textContent = `${takenCakes} / ${totalCakes} 盒`;
+  }
 
-    function sameSound(a, b) {
-      for (const x of a) if (b.has(x)) return true;
-      return false;
-    }
+  function renderTabs() {
+    const sides = ["全部", ...new Set(guests.map(g => g.side))];
+    document.getElementById("sideTabs").innerHTML = sides.map(side => `
+      <button class="tab-btn ${currentSide === side ? "active" : ""}" onclick="selectSide('${side}')">${side}</button>
+    `).join("");
 
-    /** needle 的每個字是否依序、連續地在 hay 裡找到同音字 */
-    function containsBySound(hay, needle) {
-      for (let i = 0; i + needle.length <= hay.length; i++) {
-        if (needle.every((r, j) => sameSound(r, hay[i + j]))) return true;
-      }
-      return false;
-    }
+    const scoped = currentSide === "全部" ? guests : guests.filter(g => g.side === currentSide);
+    const relations = ["全部關係", ...new Set(scoped.map(g => g.relation))];
+    if (!relations.includes(currentRelation)) currentRelation = "全部關係";
 
-    function editDistance(a, b) {
-      const A = [...a], B = [...b];
-      let prev = Array.from({ length: B.length + 1 }, (_, j) => j);
-      for (let i = 1; i <= A.length; i++) {
-        const cur = [i];
-        for (let j = 1; j <= B.length; j++) {
-          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1));
-        }
-        prev = cur;
-      }
-      return prev[B.length];
-    }
+    document.getElementById("relationPills").innerHTML = relations.map(rel => `
+      <button class="pill-btn ${currentRelation === rel ? "active" : ""}" onclick="selectRelation('${rel}')">${rel}</button>
+    `).join("");
+  }
 
-    /** 分數越高越符合；0 = 不符合 */
-    function scoreGuest(g, q, qReadings) {
-      const n = g.norm;
-      if (n === q) return 100;
-      if (n.startsWith(q)) return 90;
-      if (n.includes(q)) return 80;
-      // 輸入全名「王慧杏」，名單只寫「慧杏」
-      if (n.length >= 2 && q.includes(n)) return 75;
-      const qLen = [...q].length, nLen = [...n].length;
-      if (qLen >= 2 && qReadings && g.readings) {
-        // 同音字：「宜萱」找得到「怡萱」
-        if (containsBySound(g.readings, qReadings)) return qLen === nLen ? 70 : 60;
-        if (nLen >= 2 && containsBySound(qReadings, g.readings)) return 55;
-      }
-      // 打錯一個字（三個字以上的名字才比，兩個字錯一個太寬鬆）
-      if (qLen >= 3 && nLen >= 3 && Math.abs(qLen - nLen) <= 1 && editDistance(n, q) <= 1) return 50;
-      return 0;
-    }
+  function selectSide(side) { currentSide = side; currentRelation = "全部關係"; render(); }
+  function selectRelation(rel) { currentRelation = rel; render(); }
 
-    function search(raw) {
-      const q = normalize(raw);
-      if (!q) return [];
-      const qReadings = readingsOf(q);
-      return guestList
-        .map(g => ({ g, score: scoreGuest(g, q, qReadings) }))
-        .filter(r => r.score > 0)
-        .sort((a, b) => b.score - a.score || a.g.table - b.g.table);
-    }
-
-    const MAX_RESULTS = 8;
-
-    // ── 畫面 ──────────────────────────────────────────────
-    const searchModal = document.getElementById('searchModal');
-    const seatingForm = document.getElementById('seatingForm');
-    const guestNameInput = document.getElementById('guestNameInput');
-    const searchResults = document.getElementById('searchResults');
-    const errorMsg = document.getElementById('errorMsg');
-    const openModalBtn = document.getElementById('openModalBtn');
-    const categoryGrid = document.getElementById('categoryGrid');
-    const categoryPanel = document.getElementById('categoryPanel');
-
-    const displayGuestName = document.getElementById('displayGuestName');
-    const displayTableNumber = document.getElementById('displayTableNumber');
-    const displayParty = document.getElementById('displayParty');
-    const displayTablemates = document.getElementById('displayTablemates');
-    const displayWelcomeNote = document.getElementById('displayWelcomeNote');
-
-    function tableText(table) {
-      return typeof table === 'number' || /^\d+$/.test(String(table)) ? `第 ${table} 桌` : String(table);
-    }
-
-    function el(tag, className, text) {
-      const node = document.createElement(tag);
-      if (className) node.className = className;
-      if (text != null) node.textContent = text;
-      return node;
-    }
-
-    function renderResults() {
-      const raw = guestNameInput.value.trim();
-      searchResults.replaceChildren();
-      errorMsg.textContent = '';
-      if (!raw || !guestList.length) return;
-      const results = search(raw);
-      if (!results.length) {
-        errorMsg.textContent = '找不到符合的名字，可以只輸入名字的其中兩個字，或從下方依關係點選。';
-        return;
-      }
-      if (results.length > MAX_RESULTS) {
-        errorMsg.textContent = `還有 ${results.length - MAX_RESULTS} 位符合，多輸入一個字可以縮小範圍。`;
-      }
-      for (const { g } of results.slice(0, MAX_RESULTS)) {
-        const btn = el('button', 'pick-btn');
-        btn.type = 'button';
-        btn.append(el('span', 'pick-name', g.name));
-        if (categoryLabel[g.category]) btn.append(el('span', 'pick-tag', categoryLabel[g.category]));
-        btn.append(el('span', 'pick-table', tableText(g.table)));
-        btn.addEventListener('click', () => showGuest(g));
-        const li = el('li');
-        li.append(btn);
-        searchResults.append(li);
-      }
-    }
-
-    function showGuest(g) {
-      displayGuestName.textContent = g.name;
-      displayTableNumber.textContent = tableText(g.table);
-      displayParty.textContent = g.count > 1 ? `含同行親友共 ${g.count} 位` : '';
-      showOnMap(g.table);
-      // 每個名字不斷行
-      const mates = guestList.filter(x => x.table === g.table && x !== g);
-      displayTablemates.replaceChildren();
-      if (mates.length) {
-        displayTablemates.append('同桌：');
-        mates.forEach((x, i) => displayTablemates.append(el('span', 'no-wrap', x.name + (i < mates.length - 1 ? '、' : ''))));
-      }
-      displayWelcomeNote.textContent = g.note || '歡迎入座！感謝您前來見證我們的幸福時刻。';
-      searchModal.classList.remove('active');
-      window.scrollTo({ top: 0 });
-    }
-
-    function showOnMap(table) {
-      const seatMap = document.getElementById('seatMap');
-      const pos = TABLE_POSITIONS[table];
-      seatMap.hidden = !pos;
-      if (!pos) return;
-      const x = pos[0] / SEATMAP_SIZE.width * 100;
-      const y = pos[1] / SEATMAP_SIZE.height * 100;
-      const ring = document.getElementById('seatMapRing');
-      ring.style.left = x + '%';
-      ring.style.top = y + '%';
-    }
-
-    function renderCategoryButtons() {
-      categoryGrid.replaceChildren();
-      for (const c of CATEGORIES) {
-        if (!guestList.some(g => g.category === c.id)) continue;
-        const btn = el('button', 'category-btn no-wrap', c.label);
-        btn.type = 'button';
-        btn.dataset.category = c.id;
-        btn.setAttribute('aria-expanded', 'false');
-        btn.setAttribute('aria-controls', 'categoryPanel');
-        btn.addEventListener('click', () => toggleCategory(c.id, btn));
-        categoryGrid.append(btn);
-      }
-    }
-
-    /** 一次只展開一個分類；名字依桌號分組 */
-    function toggleCategory(id, btn) {
-      const wasOpen = btn.getAttribute('aria-expanded') === 'true';
-      categoryGrid.querySelectorAll('.category-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
-      categoryPanel.replaceChildren();
-      categoryPanel.hidden = true;
-      if (wasOpen) return;
-
-      btn.setAttribute('aria-expanded', 'true');
-      const byTable = new Map();
-      for (const g of guestList.filter(g => g.category === id)) {
-        if (!byTable.has(g.table)) byTable.set(g.table, []);
-        byTable.get(g.table).push(g);
-      }
-      for (const [table, guests] of [...byTable].sort((a, b) => a[0] - b[0])) {
-        const group = el('div', 'table-group');
-        group.append(el('p', 'table-group-title', tableText(table)));
-        const chips = el('div', 'name-chips');
-        for (const g of guests) {
-          const chip = el('button', 'name-chip', g.name);
-          chip.type = 'button';
-          chip.addEventListener('click', () => showGuest(g));
-          chips.append(chip);
-        }
-        group.append(chips);
-        categoryPanel.append(group);
-      }
-      categoryPanel.hidden = false;
-      btn.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    window.addEventListener('DOMContentLoaded', loadGuestsData);
-
-    guestNameInput.addEventListener('input', renderResults);
-
-    // 開啟小卡彈窗
-    openModalBtn.addEventListener('click', () => {
-      errorMsg.textContent = '';
-      guestNameInput.value = '';
-      searchResults.replaceChildren();
-      searchModal.classList.add('active');
-      setTimeout(() => guestNameInput.focus(), 200);
+  function render() {
+    renderTabs();
+    const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+    const list = guests.filter(g => {
+      const mSide = currentSide === "全部" || g.side === currentSide;
+      const mRel = currentRelation === "全部關係" || g.relation === currentRelation;
+      const mKw = !kw ||
+        g.name.toLowerCase().includes(kw) ||
+        g.relation.toLowerCase().includes(kw) ||
+        g.table.toLowerCase().includes(kw);
+      return mSide && mRel && mKw;
     });
 
-    // 點擊遮罩背景關閉彈窗
-    searchModal.addEventListener('click', (e) => {
-      if (e.target === searchModal) {
-        searchModal.classList.remove('active');
-      }
-    });
+    document.getElementById("guestGrid").innerHTML = list.map(g => `
+      <div class="guest-card">
+        <div>
+          <div class="guest-header">
+            <h3 class="guest-name">${g.name}</h3>
+            <span class="table-tag">${g.table || "未排桌"}</span>
+          </div>
+          <div class="guest-meta">${g.side} ・ ${g.relation}</div>
+          <span class="cake-info ${g.cakeCount > 0 ? "" : "none"}">
+            ${g.cakeCount > 0 ? `應領喜餅：${g.cakeCount} 盒` : "無需領餅"}
+          </span>
+        </div>
+        <div class="actions">
+          <button class="act-btn ${g.checkedIn ? "checked-in" : ""}" onclick="toggleField('${g.id}', 'checkedIn')">
+            ${g.checkedIn ? "✓ 已簽到" : "簽到"}
+          </button>
+          <button class="act-btn ${g.cakeTaken ? "cake-taken" : ""}" ${g.cakeCount === 0 ? "disabled" : ""} onclick="toggleField('${g.id}', 'cakeTaken')">
+            ${g.cakeCount === 0 ? "免領餅" : (g.cakeTaken ? `✓ 已領 ${g.cakeCount} 盒` : `領餅 (${g.cakeCount}盒)`)}
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
 
-    // 按「查詢座位」：只有一個結果（或完全相同的只有一位）就直接顯示，否則請賓客點選
-    seatingForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const raw = guestNameInput.value.trim();
-      if (!raw) {
-        errorMsg.textContent = '請輸入姓名，或從下方依關係點選。';
-        return;
-      }
-      renderResults();
-      const results = search(raw);
-      const exact = results.filter(r => r.score === 100);
-      if (exact.length === 1) return showGuest(exact[0].g);
-      if (results.length === 1) return showGuest(results[0].g);
-      if (results.length > 1) {
-        guestNameInput.blur();
-        errorMsg.textContent = '找到多位，請點選上方您的名字。';
-      }
-    });
-  </script>
+  updateSyncBadge();
+  loadGuests();
+  setInterval(flushQueue, 15000); // 每 15 秒自動嘗試補傳未完成寫入
+</script>
 </body>
 </html>
