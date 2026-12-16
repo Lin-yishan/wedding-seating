@@ -11,39 +11,72 @@
       --warn: #c85a17; --text: #2d2926; --muted: #7a726c; --border: #e6dfd7;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 48px; }
 
-    header {
-      position: sticky; top: 0; z-index: 100; background: var(--card);
-      border-bottom: 1px solid var(--border); padding: 12px 20px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    /* 最上方固定置頂區（含工具列＋搜尋＋男方/女方＋細項分類） */
+    .sticky-top {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      box-shadow: 0 3px 12px rgba(0,0,0,0.06);
     }
-    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; font-weight: 600; }
-    .stat-badge { background: var(--bg); padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); }
-    .stat-badge span { color: var(--primary); font-size: 16px; margin-left: 4px; }
-    .sync-status { font-size: 13px; padding: 6px 10px; border-radius: 8px; background: #eef4f1; color: var(--accent); font-weight: 600; }
-    .sync-status.pending { background: #fff3e6; color: #b85d19; }
-    .btn-refresh { background: var(--text); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .top-bar {
+      max-width: 1140px; margin: 0 auto; padding: 10px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 1px solid #f0eae2;
+    }
+    .top-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .top-right { display: flex; align-items: center; gap: 8px; }
 
-    .controls { max-width: 1140px; margin: 16px auto; padding: 0 20px; }
-    .search-wrap { position: relative; margin-bottom: 14px; }
-    .search-box { width: 100%; padding: 14px 44px 14px 18px; font-size: 18px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); }
+    .sync-status { font-size: 13px; padding: 6px 10px; border-radius: 8px; background: #eef4f1; color: var(--accent); font-weight: 700; }
+    .sync-status.pending { background: #fff3e6; color: #b85d19; }
+    .btn-stats {
+      background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary);
+      padding: 8px 13px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-refresh {
+      background: var(--text); color: #fff; border: none;
+      padding: 8px 13px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+
+    .sticky-filters { max-width: 1140px; margin: 0 auto; padding: 10px 20px 12px; }
+    .search-wrap { position: relative; margin-bottom: 10px; }
+    .search-box {
+      width: 100%; padding: 11px 42px 11px 16px; font-size: 17px;
+      border: 2px solid var(--border); border-radius: 12px; background: var(--bg);
+    }
+    .search-box:focus { outline: none; border-color: var(--primary); background: #fff; }
     .clear-btn {
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      width: 28px; height: 28px; border-radius: 50%; border: none;
-      background: #e6dfd7; color: var(--text); font-size: 16px; font-weight: 700;
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      width: 26px; height: 26px; border-radius: 50%; border: none;
+      background: #dfd7cd; color: var(--text); font-size: 16px; font-weight: 700;
       cursor: pointer; display: none; align-items: center; justify-content: center;
     }
     .clear-btn.show { display: flex; }
 
+    .side-tabs { display: flex; gap: 8px; margin-bottom: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .tab-btn {
+      padding: 7px 15px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 14px; font-weight: 600; color: var(--muted);
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .relation-pills { display: flex; flex-wrap: wrap; gap: 6px; max-height: 76px; overflow-y: auto; }
+    .pill-btn {
+      padding: 5px 12px; border-radius: 18px; border: 1px solid var(--border);
+      background: var(--card); font-size: 13px; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); font-weight: 700; }
+
+    /* 狀態快速篩選列（隨內容捲動） */
+    .sub-controls { max-width: 1140px; margin: 14px auto 12px; padding: 0 20px; }
     .status-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; gap: 8px;
       padding: 10px; background: #efe9e1; border-radius: 12px;
     }
     .status-btn {
-      padding: 9px 14px; border-radius: 8px; border: 1px solid transparent;
-      background: rgba(255,255,255,0.7); font-size: 14px; font-weight: 700;
+      padding: 8px 13px; border-radius: 8px; border: 1px solid transparent;
+      background: rgba(255,255,255,0.75); font-size: 14px; font-weight: 700;
       color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
     .status-btn .count-chip { background: rgba(0,0,0,0.08); padding: 2px 7px; border-radius: 10px; font-size: 12px; }
@@ -51,23 +84,14 @@
     .status-btn.active .count-chip { background: rgba(255,255,255,0.25); color: #fff; }
     .status-btn.alert.active { background: var(--warn); color: #fff; }
 
-    .side-tabs { display: flex; gap: 10px; margin-bottom: 10px; overflow-x: auto; }
-    .tab-btn { padding: 9px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .relation-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .pill-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); font-size: 14px; cursor: pointer; }
-    .pill-btn.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); font-weight: 600; }
-
+    /* 賓客卡片 */
     .guest-grid { max-width: 1140px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
     .guest-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
     .guest-card.warn-highlight { border-left: 5px solid var(--warn); }
     .guest-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .name-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
     .guest-name { font-size: 21px; font-weight: 700; margin: 0; }
-    .partner-badge {
-      font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
-      background: #eef4f1; color: var(--accent);
-    }
+    .partner-badge { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #eef4f1; color: var(--accent); }
     .partner-badge.solo { background: #f3f1ee; color: var(--muted); font-weight: 600; }
     .table-tag { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--primary); white-space: nowrap; }
     .guest-meta { font-size: 14px; color: var(--muted); margin-top: 4px; }
@@ -93,33 +117,96 @@
     }
     .note-input:focus { outline: none; border-color: var(--primary); background: #fff; }
     .empty-tip { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--muted); font-size: 16px; background: var(--card); border-radius: 14px; border: 1px dashed var(--border); }
+
+    /* 統計彈出視窗 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 440px; background: var(--card);
+      border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-title { font-size: 19px; font-weight: 700; margin: 0; }
+    .modal-close {
+      border: none; background: var(--bg); color: var(--text);
+      width: 32px; height: 32px; border-radius: 50%; font-size: 18px; font-weight: 700; cursor: pointer;
+    }
+    .modal-stats-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-stat-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .modal-stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .modal-stat-val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .modal-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="stats">
-    <div class="stat-badge">已報到組數 <span id="statCheckinGroup">0 / 0</span></div>
-    <div class="stat-badge">到場總人數 <span id="statCheckinPeople">0 / 0 人</span></div>
-    <div class="stat-badge">小餅 <span id="statSmallCake">0 / 0 盒</span></div>
-    <div class="stat-badge">大餅 <span id="statBigCake">0 / 0 盒</span></div>
-    <div id="syncBadge" class="sync-status">雲端已同步</div>
-  </div>
-  <button class="btn-refresh" onclick="loadGuests(true)">重新拉取雲端</button>
-</header>
-
-<div class="controls">
-  <div class="search-wrap">
-    <input type="text" id="searchInput" class="search-box" placeholder="搜尋姓名、關係、桌次或備註..." oninput="onSearchInput()">
-    <button id="clearSearchBtn" class="clear-btn" onclick="clearSearch()" title="清除搜尋">×</button>
+<!-- 置頂區：雲端狀態 / 統計按鈕 / 重新拉取 + 搜尋 + 大分類 + 細項分類 -->
+<div class="sticky-top">
+  <div class="top-bar">
+    <div class="top-left">
+      <div id="syncBadge" class="sync-status">雲端已同步</div>
+    </div>
+    <div class="top-right">
+      <button class="btn-stats" onclick="openStatsModal()">📊 人數與喜餅統計</button>
+      <button class="btn-refresh" onclick="loadGuests(true)">重新拉取雲端</button>
+    </div>
   </div>
 
-  <div class="status-bar" id="statusBar"></div>
-  <div class="side-tabs" id="sideTabs"></div>
-  <div class="relation-pills" id="relationPills"></div>
+  <div class="sticky-filters">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" class="search-box" placeholder="搜尋姓名、關係、桌次或備註..." oninput="onSearchInput()">
+      <button id="clearSearchBtn" class="clear-btn" onclick="clearSearch()" title="清除搜尋">×</button>
+    </div>
+
+    <div class="side-tabs" id="sideTabs"></div>
+    <div class="relation-pills" id="relationPills"></div>
+  </div>
 </div>
 
+<!-- 狀態快速篩選列 -->
+<div class="sub-controls">
+  <div class="status-bar" id="statusBar"></div>
+</div>
+
+<!-- 賓客卡片列表 -->
 <div class="guest-grid" id="guestGrid"></div>
+
+<!-- 統計彈出視窗 -->
+<div id="statsModal" class="modal-backdrop" onclick="closeStatsModalOnBackdrop(event)">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">出席與喜餅統計</h3>
+      <button class="modal-close" onclick="closeStatsModal()">×</button>
+    </div>
+    <div class="modal-stats-list">
+      <div class="modal-stat-box">
+        <div class="modal-stat-label">已報到組數</div>
+        <div class="modal-stat-val" id="modalCheckinGroup">0 / 0</div>
+        <div class="modal-sub">主賓名單組數</div>
+      </div>
+      <div class="modal-stat-box">
+        <div class="modal-stat-label">到場總人數</div>
+        <div class="modal-stat-val" id="modalCheckinPeople">0 / 0</div>
+        <div class="modal-sub">含陪同人數計算</div>
+      </div>
+      <div class="modal-stat-box">
+        <div class="modal-stat-label">小餅已領</div>
+        <div class="modal-stat-val" id="modalSmallCake">0 / 0</div>
+        <div class="modal-sub">盒數統計</div>
+      </div>
+      <div class="modal-stat-box">
+        <div class="modal-stat-label">大餅已領</div>
+        <div class="modal-stat-val" id="modalBigCake">0 / 0</div>
+        <div class="modal-sub">盒數統計</div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwG5L4QDBjg4lgdKr2Vg_inycpJtbbJGQTdqu5225TUAO5bHyvOGArHLMFd5CQhtlM/exec";
@@ -132,7 +219,19 @@
   let currentSide = "全部";
   let currentRelation = "全部關係";
 
-  // 取得該組出席總人數（1 = 1人、2 = 2人；若試算表留白或小於1則預設算1人）
+  function openStatsModal() {
+    updateStats();
+    document.getElementById("statsModal").classList.add("open");
+  }
+
+  function closeStatsModal() {
+    document.getElementById("statsModal").classList.remove("open");
+  }
+
+  function closeStatsModalOnBackdrop(e) {
+    if (e.target.id === "statsModal") closeStatsModal();
+  }
+
   function getPartySize(g) {
     const num = Number(g.partner);
     return num >= 1 ? num : 1;
@@ -193,7 +292,6 @@
     }
   }
 
-  // 改用 rowIndex 精準定位，不受分類篩選或 id 重複/空白影響
   async function toggleField(rowIndex, field) {
     const g = guests.find(item => Number(item.rowIndex) === Number(rowIndex));
     if (!g) return;
@@ -247,7 +345,6 @@
     const totalGroups = guests.length;
     const checkedGroups = guests.filter(g => g.checkedIn).length;
 
-    // 1 = 1人、2 = 2人，直接加總每組人數
     const totalPeople = guests.reduce((s, g) => s + getPartySize(g), 0);
     const checkedPeople = guests.reduce((s, g) => s + (g.checkedIn ? getPartySize(g) : 0), 0);
 
@@ -256,10 +353,10 @@
     const totalBig = guests.reduce((s, g) => s + g.bigCakeCount, 0);
     const takenBig = guests.reduce((s, g) => s + (g.bigCakeTaken ? g.bigCakeCount : 0), 0);
 
-    document.getElementById("statCheckinGroup").textContent = `${checkedGroups} / ${totalGroups}`;
-    document.getElementById("statCheckinPeople").textContent = `${checkedPeople} / ${totalPeople} 人`;
-    document.getElementById("statSmallCake").textContent = `${takenSmall} / ${totalSmall} 盒`;
-    document.getElementById("statBigCake").textContent = `${takenBig} / ${totalBig} 盒`;
+    document.getElementById("modalCheckinGroup").textContent = `${checkedGroups} / ${totalGroups}`;
+    document.getElementById("modalCheckinPeople").textContent = `${checkedPeople} / ${totalPeople} 人`;
+    document.getElementById("modalSmallCake").textContent = `${takenSmall} / ${totalSmall} 盒`;
+    document.getElementById("modalBigCake").textContent = `${takenBig} / ${totalBig} 盒`;
   }
 
   function renderStatusBar() {
