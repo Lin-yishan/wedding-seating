@@ -8,30 +8,35 @@
     :root {
       --bg: #faf7f2; --card: #ffffff; --primary: #b36547;
       --primary-light: #f3e5df; --accent: #5e7a6d; --gold: #9e7b3c;
-      --warn: #c85a17; --warn-bg: #fff1e6;
-      --text: #2d2926; --muted: #7a726c; --border: #e6dfd7;
+      --warn: #c85a17; --text: #2d2926; --muted: #7a726c; --border: #e6dfd7;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 40px; }
-    
-    /* 頂部統計列 */
+
     header {
       position: sticky; top: 0; z-index: 100; background: var(--card);
       border-bottom: 1px solid var(--border); padding: 12px 20px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
-    .stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px; font-weight: 600; }
-    .stat-badge { background: var(--bg); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); }
-    .stat-badge span { color: var(--primary); font-size: 17px; margin-left: 4px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; font-weight: 600; }
+    .stat-badge { background: var(--bg); padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); }
+    .stat-badge span { color: var(--primary); font-size: 16px; margin-left: 4px; }
     .sync-status { font-size: 13px; padding: 6px 10px; border-radius: 8px; background: #eef4f1; color: var(--accent); font-weight: 600; }
     .sync-status.pending { background: #fff3e6; color: #b85d19; }
     .btn-refresh { background: var(--text); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
 
     .controls { max-width: 1140px; margin: 16px auto; padding: 0 20px; }
-    .search-box { width: 100%; padding: 14px 18px; font-size: 18px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); margin-bottom: 14px; }
+    .search-wrap { position: relative; margin-bottom: 14px; }
+    .search-box { width: 100%; padding: 14px 44px 14px 18px; font-size: 18px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); }
+    .clear-btn {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: #e6dfd7; color: var(--text); font-size: 16px; font-weight: 700;
+      cursor: pointer; display: none; align-items: center; justify-content: center;
+    }
+    .clear-btn.show { display: flex; }
 
-    /* 新增：狀態檢視切換列 */
     .status-bar {
       display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
       padding: 10px; background: #efe9e1; border-radius: 12px;
@@ -41,14 +46,11 @@
       background: rgba(255,255,255,0.7); font-size: 14px; font-weight: 700;
       color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
-    .status-btn .count-chip {
-      background: rgba(0,0,0,0.08); padding: 2px 7px; border-radius: 10px; font-size: 12px;
-    }
+    .status-btn .count-chip { background: rgba(0,0,0,0.08); padding: 2px 7px; border-radius: 10px; font-size: 12px; }
     .status-btn.active { background: var(--text); color: #fff; }
     .status-btn.active .count-chip { background: rgba(255,255,255,0.25); color: #fff; }
     .status-btn.alert.active { background: var(--warn); color: #fff; }
 
-    /* 大分類與細分關係 */
     .side-tabs { display: flex; gap: 10px; margin-bottom: 10px; overflow-x: auto; }
     .tab-btn { padding: 9px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -56,13 +58,18 @@
     .pill-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); font-size: 14px; cursor: pointer; }
     .pill-btn.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); font-weight: 600; }
 
-    /* 賓客卡片 */
     .guest-grid { max-width: 1140px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
     .guest-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
     .guest-card.warn-highlight { border-left: 5px solid var(--warn); }
-    .guest-header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .guest-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .name-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
     .guest-name { font-size: 21px; font-weight: 700; margin: 0; }
-    .table-tag { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--primary); }
+    .partner-badge {
+      font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+      background: #eef4f1; color: var(--accent);
+    }
+    .partner-badge.solo { background: #f3f1ee; color: var(--muted); font-weight: 600; }
+    .table-tag { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--primary); white-space: nowrap; }
     .guest-meta { font-size: 14px; color: var(--muted); margin-top: 4px; }
 
     .cake-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -92,21 +99,22 @@
 
 <header>
   <div class="stats">
-    <div class="stat-badge">已簽到 <span id="statCheckin">0 / 0</span></div>
-    <div class="stat-badge">小餅已領 <span id="statSmallCake">0 / 0 盒</span></div>
-    <div class="stat-badge">大餅已領 <span id="statBigCake">0 / 0 盒</span></div>
+    <div class="stat-badge">已報到組數 <span id="statCheckinGroup">0 / 0</span></div>
+    <div class="stat-badge">到場總人數 <span id="statCheckinPeople">0 / 0 人</span></div>
+    <div class="stat-badge">小餅 <span id="statSmallCake">0 / 0 盒</span></div>
+    <div class="stat-badge">大餅 <span id="statBigCake">0 / 0 盒</span></div>
     <div id="syncBadge" class="sync-status">雲端已同步</div>
   </div>
   <button class="btn-refresh" onclick="loadGuests(true)">重新拉取雲端</button>
 </header>
 
 <div class="controls">
-  <input type="search" id="searchInput" class="search-box" placeholder="搜尋姓名、關係、桌次或備註..." oninput="render()">
+  <div class="search-wrap">
+    <input type="text" id="searchInput" class="search-box" placeholder="搜尋姓名、關係、桌次或備註..." oninput="onSearchInput()">
+    <button id="clearSearchBtn" class="clear-btn" onclick="clearSearch()" title="清除搜尋">×</button>
+  </div>
 
-  <!-- 狀態快速篩選列 -->
   <div class="status-bar" id="statusBar"></div>
-
-  <!-- 親友分類篩選 -->
   <div class="side-tabs" id="sideTabs"></div>
   <div class="relation-pills" id="relationPills"></div>
 </div>
@@ -114,21 +122,34 @@
 <div class="guest-grid" id="guestGrid"></div>
 
 <script>
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbwG5L4QDBjg4lgdKr2Vg_inycpJtbbJGQTdqu5225TUAO5bHyvOGArHLMFd5CQhtlM/exec";
+  const GAS_URL = "https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbwG5L4QDBjg4lgdKr2Vg_inycpJtbbJGQTdqu5225TUAO5bHyvOGArHLMFd5CQhtlM/exec/exec";
   const PIN = "54013";
-  const QUEUE_KEY = "wedding_sync_queue_v2";
+  const QUEUE_KEY = "wedding_sync_queue_v3";
 
   let guests = [];
   let pendingQueue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
-  let currentStatus = "all"; // all | unarrived | uncollected | arrived_uncollected
+  let currentStatus = "all";
   let currentSide = "全部";
   let currentRelation = "全部關係";
 
-  // 判斷該賓客是否還有任何喜餅（小餅或大餅）尚未領取
   function hasUncollectedCake(g) {
     const missingSmall = g.smallCakeCount > 0 && !g.smallCakeTaken;
     const missingBig = g.bigCakeCount > 0 && !g.bigCakeTaken;
     return missingSmall || missingBig;
+  }
+
+  function onSearchInput() {
+    const val = document.getElementById("searchInput").value;
+    document.getElementById("clearSearchBtn").classList.toggle("show", val.length > 0);
+    render();
+  }
+
+  function clearSearch() {
+    const input = document.getElementById("searchInput");
+    input.value = "";
+    document.getElementById("clearSearchBtn").classList.remove("show");
+    input.focus();
+    render();
   }
 
   function saveQueue() {
@@ -216,14 +237,20 @@
   }
 
   function updateStats() {
-    const total = guests.length;
-    const checked = guests.filter(g => g.checkedIn).length;
+    const totalGroups = guests.length;
+    const checkedGroups = guests.filter(g => g.checkedIn).length;
+
+    // 總人數 = 主賓(1人) + 陪同人數(partner)
+    const totalPeople = guests.reduce((s, g) => s + 1 + (g.partner || 0), 0);
+    const checkedPeople = guests.reduce((s, g) => s + (g.checkedIn ? (1 + (g.partner || 0)) : 0), 0);
+
     const totalSmall = guests.reduce((s, g) => s + g.smallCakeCount, 0);
     const takenSmall = guests.reduce((s, g) => s + (g.smallCakeTaken ? g.smallCakeCount : 0), 0);
     const totalBig = guests.reduce((s, g) => s + g.bigCakeCount, 0);
     const takenBig = guests.reduce((s, g) => s + (g.bigCakeTaken ? g.bigCakeCount : 0), 0);
 
-    document.getElementById("statCheckin").textContent = `${checked} / ${total}`;
+    document.getElementById("statCheckinGroup").textContent = `${checkedGroups} / ${totalGroups}`;
+    document.getElementById("statCheckinPeople").textContent = `${checkedPeople} / ${totalPeople} 人`;
     document.getElementById("statSmallCake").textContent = `${takenSmall} / ${totalSmall} 盒`;
     document.getElementById("statBigCake").textContent = `${takenBig} / ${totalBig} 盒`;
   }
@@ -284,13 +311,11 @@
 
     const kw = document.getElementById("searchInput").value.trim().toLowerCase();
     const list = guests.filter(g => {
-      // 1. 狀態篩選
       let mStatus = true;
       if (currentStatus === "unarrived") mStatus = !g.checkedIn;
       else if (currentStatus === "uncollected") mStatus = hasUncollectedCake(g);
       else if (currentStatus === "arrived_uncollected") mStatus = g.checkedIn && hasUncollectedCake(g);
 
-      // 2. 關係與關鍵字篩選
       const mSide = currentSide === "全部" || g.side === currentSide;
       const mRel = currentRelation === "全部關係" || g.relation === currentRelation;
       const mKw = !kw ||
@@ -310,12 +335,18 @@
     document.getElementById("guestGrid").innerHTML = list.map(g => {
       const hasAnyCake = g.smallCakeCount > 0 || g.bigCakeCount > 0;
       const isArrivedButMissingCake = g.checkedIn && hasUncollectedCake(g);
+      const totalParty = 1 + (g.partner || 0);
 
       return `
         <div class="guest-card ${isArrivedButMissingCake ? "warn-highlight" : ""}">
           <div>
             <div class="guest-header">
-              <h3 class="guest-name">${escapeHtml(g.name)}</h3>
+              <div class="name-row">
+                <h3 class="guest-name">${escapeHtml(g.name)}</h3>
+                ${g.partner > 0
+                  ? `<span class="partner-badge">+${g.partner} 人（共 ${totalParty} 位）</span>`
+                  : `<span class="partner-badge solo">1 位</span>`}
+              </div>
               <span class="table-tag">${escapeHtml(g.table || "未排桌")}</span>
             </div>
             <div class="guest-meta">${escapeHtml(g.side)} ・ ${escapeHtml(g.relation)}</div>
@@ -345,6 +376,7 @@
           <div class="note-row">
             <input type="text" class="note-input" placeholder="點此輸入備註（如：代領、先寄放）..."
               value="${escapeHtml(g.note)}"
+              onkeydown="if(event.key==='Enter'){this.blur();}"
               onchange="updateNote('${g.id}', this.value)">
           </div>
         </div>
