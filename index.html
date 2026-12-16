@@ -124,13 +124,19 @@
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwG5L4QDBjg4lgdKr2Vg_inycpJtbbJGQTdqu5225TUAO5bHyvOGArHLMFd5CQhtlM/exec";
   const PIN = "54013";
-  const QUEUE_KEY = "wedding_sync_queue_v3";
+  const QUEUE_KEY = "wedding_sync_queue_v4";
 
   let guests = [];
   let pendingQueue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
   let currentStatus = "all";
   let currentSide = "全部";
   let currentRelation = "全部關係";
+
+  // 取得該組出席總人數（1 = 1人、2 = 2人；若試算表留白或小於1則預設算1人）
+  function getPartySize(g) {
+    const num = Number(g.partner);
+    return num >= 1 ? num : 1;
+  }
 
   function hasUncollectedCake(g) {
     const missingSmall = g.smallCakeCount > 0 && !g.smallCakeTaken;
@@ -187,8 +193,9 @@
     }
   }
 
-  async function toggleField(id, field) {
-    const g = guests.find(item => item.id === id);
+  // 改用 rowIndex 精準定位，不受分類篩選或 id 重複/空白影響
+  async function toggleField(rowIndex, field) {
+    const g = guests.find(item => Number(item.rowIndex) === Number(rowIndex));
     if (!g) return;
 
     const nextVal = !g[field];
@@ -199,8 +206,8 @@
     enqueueTask({ pin: PIN, rowIndex: g.rowIndex, field: field, value: nextVal, ts: Date.now() });
   }
 
-  async function updateNote(id, newNote) {
-    const g = guests.find(item => item.id === id);
+  async function updateNote(rowIndex, newNote) {
+    const g = guests.find(item => Number(item.rowIndex) === Number(rowIndex));
     if (!g) return;
     const trimmed = newNote.trim();
     if (g.note === trimmed) return;
@@ -240,9 +247,9 @@
     const totalGroups = guests.length;
     const checkedGroups = guests.filter(g => g.checkedIn).length;
 
-    // 總人數 = 主賓(1人) + 陪同人數(partner)
-    const totalPeople = guests.reduce((s, g) => s + 1 + (g.partner || 0), 0);
-    const checkedPeople = guests.reduce((s, g) => s + (g.checkedIn ? (1 + (g.partner || 0)) : 0), 0);
+    // 1 = 1人、2 = 2人，直接加總每組人數
+    const totalPeople = guests.reduce((s, g) => s + getPartySize(g), 0);
+    const checkedPeople = guests.reduce((s, g) => s + (g.checkedIn ? getPartySize(g) : 0), 0);
 
     const totalSmall = guests.reduce((s, g) => s + g.smallCakeCount, 0);
     const takenSmall = guests.reduce((s, g) => s + (g.smallCakeTaken ? g.smallCakeCount : 0), 0);
@@ -279,17 +286,19 @@
   }
 
   function renderTabs() {
-    const sides = ["全部", ...new Set(guests.map(g => g.side))];
+    const sides = ["全部", ...new Set(guests.map(g => g.side.trim()))];
+    if (!sides.includes(currentSide)) currentSide = "全部";
+
     document.getElementById("sideTabs").innerHTML = sides.map(side => `
-      <button class="tab-btn ${currentSide === side ? "active" : ""}" onclick="selectSide('${side}')">${side}</button>
+      <button class="tab-btn ${currentSide === side ? "active" : ""}" onclick="selectSide('${escapeAttr(side)}')">${escapeHtml(side)}</button>
     `).join("");
 
-    const scoped = currentSide === "全部" ? guests : guests.filter(g => g.side === currentSide);
-    const relations = ["全部關係", ...new Set(scoped.map(g => g.relation))];
+    const scoped = currentSide === "全部" ? guests : guests.filter(g => g.side.trim() === currentSide);
+    const relations = ["全部關係", ...new Set(scoped.map(g => g.relation.trim()))];
     if (!relations.includes(currentRelation)) currentRelation = "全部關係";
 
     document.getElementById("relationPills").innerHTML = relations.map(rel => `
-      <button class="pill-btn ${currentRelation === rel ? "active" : ""}" onclick="selectRelation('${rel}')">${rel}</button>
+      <button class="pill-btn ${currentRelation === rel ? "active" : ""}" onclick="selectRelation('${escapeAttr(rel)}')">${escapeHtml(rel)}</button>
     `).join("");
   }
 
@@ -305,6 +314,10 @@
       .replace(/"/g, "&quot;");
   }
 
+  function escapeAttr(str) {
+    return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  }
+
   function render() {
     renderStatusBar();
     renderTabs();
@@ -316,8 +329,8 @@
       else if (currentStatus === "uncollected") mStatus = hasUncollectedCake(g);
       else if (currentStatus === "arrived_uncollected") mStatus = g.checkedIn && hasUncollectedCake(g);
 
-      const mSide = currentSide === "全部" || g.side === currentSide;
-      const mRel = currentRelation === "全部關係" || g.relation === currentRelation;
+      const mSide = currentSide === "全部" || g.side.trim() === currentSide;
+      const mRel = currentRelation === "全部關係" || g.relation.trim() === currentRelation;
       const mKw = !kw ||
         g.name.toLowerCase().includes(kw) ||
         g.relation.toLowerCase().includes(kw) ||
@@ -335,7 +348,8 @@
     document.getElementById("guestGrid").innerHTML = list.map(g => {
       const hasAnyCake = g.smallCakeCount > 0 || g.bigCakeCount > 0;
       const isArrivedButMissingCake = g.checkedIn && hasUncollectedCake(g);
-      const totalParty = 1 + (g.partner || 0);
+      const totalParty = getPartySize(g);
+      const extraPeople = totalParty - 1;
 
       return `
         <div class="guest-card ${isArrivedButMissingCake ? "warn-highlight" : ""}">
@@ -343,9 +357,9 @@
             <div class="guest-header">
               <div class="name-row">
                 <h3 class="guest-name">${escapeHtml(g.name)}</h3>
-                ${g.partner > 0
-                  ? `<span class="partner-badge">+${g.partner} 人（共 ${totalParty} 位）</span>`
-                  : `<span class="partner-badge solo">1 位</span>`}
+                ${extraPeople > 0
+                  ? `<span class="partner-badge">共 ${totalParty} 位（帶 ${extraPeople} 人）</span>`
+                  : `<span class="partner-badge solo">共 1 位</span>`}
               </div>
               <span class="table-tag">${escapeHtml(g.table || "未排桌")}</span>
             </div>
@@ -362,13 +376,13 @@
           </div>
 
           <div class="actions">
-            <button class="act-btn ${g.checkedIn ? "checked-in" : ""}" onclick="toggleField('${g.id}', 'checkedIn')">
+            <button class="act-btn ${g.checkedIn ? "checked-in" : ""}" onclick="toggleField(${g.rowIndex}, 'checkedIn')">
               ${g.checkedIn ? "✓ 已簽到" : "簽到"}
             </button>
-            <button class="act-btn ${g.smallCakeTaken ? "small-taken" : ""}" ${g.smallCakeCount === 0 ? "disabled" : ""} onclick="toggleField('${g.id}', 'smallCakeTaken')">
+            <button class="act-btn ${g.smallCakeTaken ? "small-taken" : ""}" ${g.smallCakeCount === 0 ? "disabled" : ""} onclick="toggleField(${g.rowIndex}, 'smallCakeTaken')">
               ${g.smallCakeCount === 0 ? "免小餅" : (g.smallCakeTaken ? `✓ 小餅(${g.smallCakeCount})` : `領小餅(${g.smallCakeCount})`)}
             </button>
-            <button class="act-btn ${g.bigCakeTaken ? "big-taken" : ""}" ${g.bigCakeCount === 0 ? "disabled" : ""} onclick="toggleField('${g.id}', 'bigCakeTaken')">
+            <button class="act-btn ${g.bigCakeTaken ? "big-taken" : ""}" ${g.bigCakeCount === 0 ? "disabled" : ""} onclick="toggleField(${g.rowIndex}, 'bigCakeTaken')">
               ${g.bigCakeCount === 0 ? "免大餅" : (g.bigCakeTaken ? `✓ 大餅(${g.bigCakeCount})` : `領大餅(${g.bigCakeCount})`)}
             </button>
           </div>
@@ -377,7 +391,7 @@
             <input type="text" class="note-input" placeholder="點此輸入備註（如：代領、先寄放）..."
               value="${escapeHtml(g.note)}"
               onkeydown="if(event.key==='Enter'){this.blur();}"
-              onchange="updateNote('${g.id}', this.value)">
+              onchange="updateNote(${g.rowIndex}, this.value)">
           </div>
         </div>
       `;
